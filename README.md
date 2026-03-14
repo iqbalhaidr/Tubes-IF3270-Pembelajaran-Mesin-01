@@ -1,15 +1,7 @@
-# Tubes1 IF3270 — Feedforward Neural Network
+# Tugas Besar 1 IF3270 Pembelajaran Mesin 2025/2026 — Feedforward Neural Network
 
 Tugas Besar 1 IF3270 Pembelajaran Mesin 2025/2026
 Implementasi **Feedforward Neural Network (FFNN) from scratch** menggunakan NumPy.
-
-## Anggota Kelompok
-
-| NIM | Nama |
-|-----|------|
-| ... | ... |
-| ... | ... |
-| ... | ... |
 
 ## Struktur Repository
 
@@ -18,7 +10,7 @@ Implementasi **Feedforward Neural Network (FFNN) from scratch** menggunakan NumP
 ├── src/
 │   ├── ffnn/
 │   │   ├── __init__.py
-│   │   ├── activation.py       — Linear, ReLU, Sigmoid, Tanh, Softmax, LeakyReLU, ELU
+│   │   ├── activation.py       — Linear, ReLU, Sigmoid, Tanh, Softmax
 │   │   ├── loss.py             — MSE, BinaryCrossEntropy, CategoricalCrossEntropy
 │   │   ├── initializer.py      — Zero, Uniform, Normal, Xavier, He
 │   │   ├── layer.py            — Layer (forward + backward)
@@ -33,23 +25,22 @@ Implementasi **Feedforward Neural Network (FFNN) from scratch** menggunakan NumP
 └── README.md
 ```
 
-## Setup
-
+## Penggunaan
+1. Clone repositori ini ke perangkat lokal
+2. Instalasi Dependencies
 ```bash
 pip install numpy matplotlib pandas scikit-learn jupyter
 ```
-
-## Menjalankan Notebook
-
+3. Run
 ```bash
 cd src
 jupyter notebook notebook.ipynb
 ```
 
 ## Pembagian Tugas
-
+Kelompok 41 - Mau Lebaran
 | NIM | Nama | Tugas |
 |-----|------|-------|
-| ... | ... | ... |
-| ... | ... | ... |
-| ... | ... | ... |
+| 13523096 | Muhammad Edo Raduputu Aprima | ... |
+| 13523111 | Muhammad Iqbal Haidar | fungsi aktivasi, fungsi loss, inisialisasi bobot |
+| 13523117 | Ferdin Arsenarendra P | ... |
