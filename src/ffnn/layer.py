@@ -8,6 +8,8 @@ ACTIVATION_MAP = {
     'sigmoid': act_module.sigmoid,
     'tanh':    act_module.tanh,
     'softmax': act_module.softmax,
+    'leaky_relu': act_module.leaky_relu,
+    'elu':        act_module.elu
 }
 
 class Layer:

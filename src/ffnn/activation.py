@@ -35,3 +35,15 @@ def softmax(x: np.ndarray, derivative=False) -> np.ndarray:
     return jacobian
 
   return s
+
+def leaky_relu(x: np.ndarray, derivative=False) -> np.ndarray:
+  alpha = 0.01 
+  if derivative:
+    return np.where(x > 0, 1.0, alpha)
+  return np.where(x > 0, x, alpha * x)
+
+def elu(x: np.ndarray, derivative=False) -> np.ndarray:
+  alpha = 1.0
+  if derivative:
+    return np.where(x > 0, 1.0, alpha * np.exp(x))
+  return np.where(x > 0, x, alpha * (np.exp(x) - 1.0))
