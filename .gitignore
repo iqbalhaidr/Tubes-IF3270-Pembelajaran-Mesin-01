@@ -1,9 +1,5 @@
 # Python
-ffnn/__pycache__/
-ffnn/*.py[cod]
-ffnn/*.pyo
-ffnn/*.pyd
-.Python
+ffnn/__pycache__
 
 # Virtual environments
 venv/
@@ -12,7 +8,6 @@ env/
 
 # Jupyter
 .ipynb_checkpoints/
-*.ipynb_checkpoints
 
 # Distribution / packaging
 dist/
@@ -30,6 +25,5 @@ Thumbs.db
 # Data & model files
 dataset/
 *.csv
-*.json
 *.h5
 *.pkl
