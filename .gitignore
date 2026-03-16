@@ -23,7 +23,7 @@ Thumbs.db
 .idea/
 
 # Data & model files
-dataset/
+../dataset/
 *.csv
 *.h5
 *.pkl
