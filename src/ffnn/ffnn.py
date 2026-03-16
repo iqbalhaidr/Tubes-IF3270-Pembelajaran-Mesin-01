@@ -94,12 +94,18 @@ class FFNN:
             return 2 * self.lambda_reg * W
         return 0.0
 
-    def update_weights(self, learning_rate: float) -> None:
-        for layer in self.layers:
-            layer.W -= learning_rate * (layer.dW + self._reg_gradient(layer.W))
-            layer.b -= learning_rate * layer.db
-            if layer.norm:
-                layer.norm.update(learning_rate)
+    def update_weights(self, learning_rate: float, optimizer=None) -> None:
+        if optimizer is not None:
+            # apply regularization gradient before optimizer step
+            for layer in self.layers:
+                layer.dW += self._reg_gradient(layer.W)
+            optimizer.update(self.layers)
+        else:
+            for layer in self.layers:
+                layer.W -= learning_rate * (layer.dW + self._reg_gradient(layer.W))
+                layer.b -= learning_rate * layer.db
+                if layer.norm:
+                    layer.norm.update(learning_rate)
 
     # Training
     def fit(
@@ -112,6 +118,7 @@ class FFNN:
         learning_rate: float = 0.01,
         epochs: int = 100,
         verbose: int = 1,
+        optimizer=None,
     ) -> Dict[str, List[float]]:
 
         history: Dict[str, List[float]] = {'train_loss': [], 'val_loss': []}
@@ -132,7 +139,7 @@ class FFNN:
 
                 y_pred = self.forward(X_batch)
                 self.backward(y_batch, y_pred)
-                self.update_weights(learning_rate)
+                self.update_weights(learning_rate, optimizer)
 
             # Epoch metrics
             train_loss = float(self.loss_fn(y_train, self.forward(X_train)))
