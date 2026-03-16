@@ -9,20 +9,20 @@ from . import initializer as init_module
 
 
 LOSS_MAP = {
-    'mse':                      loss_module.mse,
-    'bce':                      loss_module.bce,
-    'binary_crossentropy':      loss_module.bce,
-    'cce':                      loss_module.cce,
+    'mse': loss_module.mse,
+    'bce': loss_module.bce,
+    'binary_crossentropy': loss_module.bce,
+    'cce': loss_module.cce,
     'categorical_crossentropy': loss_module.cce,
 }
 
 INIT_MAP = {
-    'zero':    init_module.init_zero,
-    'zeros':   init_module.init_zero,
+    'zero': init_module.init_zero,
+    'zeros': init_module.init_zero,
     'uniform': init_module.init_uniform,
-    'normal':  init_module.init_normal,
-    'xavier':  init_module.init_xavier,
-    'he':      init_module.init_he,
+    'normal': init_module.init_normal,
+    'xavier': init_module.init_xavier,
+    'he': init_module.init_he,
 }
 
 
@@ -35,6 +35,7 @@ class FFNN:
         weight_initializer: str = 'uniform',
         regularization: Optional[str] = None,
         lambda_reg: float = 0.0,
+        use_norm: bool = False,
         **init_kwargs,
     ):
         assert len(activations) == len(layer_sizes) - 1, (
@@ -56,6 +57,7 @@ class FFNN:
 
         self.regularization = regularization.lower() if regularization else None
         self.lambda_reg = lambda_reg
+        self.use_norm = use_norm
 
         self.layer_sizes = layer_sizes
         self.activations = activations
@@ -63,7 +65,7 @@ class FFNN:
         # Build layers and initialise weights
         self.layers: List[Layer] = []
         for i in range(len(layer_sizes) - 1):
-            layer = Layer(layer_sizes[i], layer_sizes[i + 1], activations[i])
+            layer = Layer(layer_sizes[i], layer_sizes[i + 1], activations[i], use_norm=use_norm)
             layer.W = self._init_fn(layer_sizes[i], layer_sizes[i + 1], **init_kwargs)
             layer.b = np.zeros((1, layer_sizes[i + 1]))
             self.layers.append(layer)
@@ -80,7 +82,6 @@ class FFNN:
 
     # Backward
     def backward(self, y_true: np.ndarray, y_pred: np.ndarray) -> None:
-        """Backprop through all layers; stores dW/db on each layer."""
         delta = self.loss_fn(y_true, y_pred, derivative=True)
         for layer in reversed(self.layers):
             delta = layer.backward(delta)
@@ -97,6 +98,8 @@ class FFNN:
         for layer in self.layers:
             layer.W -= learning_rate * (layer.dW + self._reg_gradient(layer.W))
             layer.b -= learning_rate * layer.db
+            if layer.norm:
+                layer.norm.update(learning_rate)
 
     # Training
     def fit(
@@ -110,11 +113,7 @@ class FFNN:
         epochs: int = 100,
         verbose: int = 1,
     ) -> Dict[str, List[float]]:
-        """
-        Returns
-        -------
-        history : {'train_loss': [...], 'val_loss': [...]}
-        """
+
         history: Dict[str, List[float]] = {'train_loss': [], 'val_loss': []}
         n = X_train.shape[0]
 
@@ -190,16 +189,18 @@ class FFNN:
     # Save / Load
     def save(self, filepath: str) -> None:
         data = {
-            'layer_sizes':         self.layer_sizes,
-            'activations':         self.activations,
-            'loss':                self.loss_name,
-            'weight_initializer':  self.weight_initializer_name,
-            'regularization':      self.regularization,
-            'lambda_reg':          self.lambda_reg,
+            'layer_sizes': self.layer_sizes,
+            'activations': self.activations,
+            'loss': self.loss_name,
+            'weight_initializer': self.weight_initializer_name,
+            'regularization': self.regularization,
+            'lambda_reg': self.lambda_reg,
+            'use_norm': self.use_norm,
             'layers': [
                 {
                     'W': layer.W.tolist(),
                     'b': layer.b.tolist(),
+                    'gamma': layer.norm.gamma.tolist() if layer.norm else None,
                 }
                 for layer in self.layers
             ],
@@ -219,10 +220,13 @@ class FFNN:
             weight_initializer=data['weight_initializer'],
             regularization=data['regularization'],
             lambda_reg=data['lambda_reg'],
+            use_norm=data.get('use_norm', False),
         )
         for layer, saved in zip(model.layers, data['layers']):
             layer.W = np.array(saved['W'])
             layer.b = np.array(saved['b'])
+            if layer.norm and saved.get('gamma') is not None:
+                layer.norm.gamma = np.array(saved['gamma'])
         return model
 
     def summary(self) -> None:
@@ -231,13 +235,16 @@ class FFNN:
         print('=' * 55)
         total = 0
         for i, layer in enumerate(self.layers):
-            n = layer.W.size + layer.b.size
+            norm_params = layer.norm.gamma.size if layer.norm else 0
+            n = layer.W.size + layer.b.size + norm_params
             total += n
+            norm_str = '+RMSNorm' if layer.norm else ''
             print(f'  Layer {i:>2}: {layer.n_inputs:>4} → {layer.n_units:>4}'
-                  f'  |  {layer.activation_name:<8}  |  params: {n}')
+                  f'  |  {layer.activation_name:<8}{norm_str}  |  params: {n}')
         print('-' * 55)
         print(f'  Loss   : {self.loss_name}')
         print(f'  Reg    : {self.regularization}  λ={self.lambda_reg}')
+        print(f'  Norm   : {"RMSNorm" if self.use_norm else "None"}')
         print(f'  Total  : {total} params')
         print('=' * 55)
 
