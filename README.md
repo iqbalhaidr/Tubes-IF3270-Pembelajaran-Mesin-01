@@ -41,6 +41,6 @@ jupyter notebook notebook.ipynb
 Kelompok 41 - Mau Lebaran
 | NIM | Nama | Tugas |
 |-----|------|-------|
-| 13523096 | Muhammad Edo Raduputu Aprima | ... |
-| 13523111 | Muhammad Iqbal Haidar | fungsi aktivasi, fungsi loss, inisialisasi bobot |
-| 13523117 | Ferdin Arsenarendra P | ... |
+| 13523096 | Muhammad Edo Raduputu Aprima | Notebook (testing), Automatic Differentiation |
+| 13523111 | Muhammad Iqbal Haidar | Fungsi aktivasi (include Leaky ReLU dan ELU ), Fungsi loss, Inisialisasi bobot (include Xavier dan He initialization)  |
+| 13523117 | Ferdin Arsenarendra P | Penerapan forward propagation, backward propagation, weight update, RMS normalization , Optimizer Adam, |
